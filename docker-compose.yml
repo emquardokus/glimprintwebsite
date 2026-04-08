@@ -1,0 +1,38 @@
+services:
+  traefik:
+    image: traefik:v3.1
+    container_name: traefik
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.myresolver.acme.tlschallenge=true"
+      - "--certificatesresolvers.myresolver.acme.email=admin@glimprint.org"
+      - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
+      - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./letsencrypt:/letsencrypt"
+    restart: always
+
+  app:
+    build: .
+    container_name: glimprint_app
+    env_file:
+      - .env.prod
+    volumes:
+      - "./db:/app/db"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.glimprint.rule=Host(`glimprint.org`) || Host(`www.glimprint.org`)"
+      - "traefik.http.routers.glimprint.entrypoints=websecure"
+      - "traefik.http.routers.glimprint.tls.certresolver=myresolver"
+      - "traefik.http.services.glimprint.loadbalancer.server.port=8000"
+    restart: always
+    depends_on:
+      - traefik

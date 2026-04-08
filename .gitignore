@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Temporary analysis files
+# *.html (Removed to allow templates)
+body_content.txt
+
+# Environment variables
+.env
